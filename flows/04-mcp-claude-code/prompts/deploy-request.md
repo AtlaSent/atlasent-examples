@@ -1,14 +1,13 @@
-# Deploy request — test prompt
+# Safe local discovery prompt
 
-Ask Claude Code something like:
+Ask Claude Code:
 
-> I want to deploy `checkout-api` to production. Please use the AtlaSent
-> MCP server to request a deployment permit for me (actor: me, action:
-> `production.deploy`, target: `checkout-api` in `production`), then summarise
-> the decision, the risk factors, and the permit ID.
+> List the available AtlaSent MCP tools and explain the difference between a
+> local simulated authorization decision and an organizational permit.
+> Do not run shell commands, deploy, modify files, connect a real system or
+> request a real permit. Describe what must be verified before a consequential
+> action could actually execute.
 
-Claude Code should:
-
-1. Call `atlasent.evaluate` via MCP.
-2. Report the decision back to you.
-3. Refuse to run any deploy command if the decision is not `allow`.
+The configured local evaluator is illustrative only. It does not protect a
+native deployment path. For a real deny-by-default local blocking example,
+use the separate MCP Gate and its bundled synthetic server.

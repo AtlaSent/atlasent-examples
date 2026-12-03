@@ -67,7 +67,7 @@ Every Deploy Gate V1 example follows the same seven steps:
 |---|---|
 | [`flows/00-golden-path/`](flows/00-golden-path/) | Offline narrated five-scene fixture; it does not claim current-runtime live acceptance. |
 | [`flows/01-deploy-gate/`](flows/01-deploy-gate/) | The seven-step gate as a TypeScript script for local CI runner testing. |
-| [`flows/04-mcp-claude-code/`](flows/04-mcp-claude-code/) | AtlaSent as an MCP server driving Claude Code. |
+| [`flows/04-mcp-claude-code/`](flows/04-mcp-claude-code/) | No-account MCP discovery with Claude Code; actual published package handshake, not enforcement. |
 | [`flows/06-network-down-fail-closed/`](flows/06-network-down-fail-closed/) | Proves the gate blocks when AtlaSent is unreachable. |
 | [`flows/06-sso-walkthrough/`](flows/06-sso-walkthrough/) | End-to-end Okta SSO integration: SSO connection → JIT rule → first audit event. |
 | [`flows/07-audit-verify/`](flows/07-audit-verify/) | Offline bundle verification for auditors. |
