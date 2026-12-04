@@ -1,21 +1,28 @@
-> **Later-phase reference.** This document is not part of the Deploy Gate V1 pilot. Keep first pilots focused on GitHub Actions + `production.deploy` + `/v1-evaluate` + `/v1-verify-permit`.
+# First hour — Protect an API action
 
-# First Hour Runbook — "Protect an API Action"
+## Run the examples available today
 
-> Concrete, minute-by-minute walkthrough of what the AtlaSent wizard
-> materializes when an engineer picks the **Protect an API action**
-> Golden Path, plus the verification steps that prove the integration
-> works end-to-end.
->
-> Audience: a backend engineer at a biotech / regulated SaaS who has
-> never seen AtlaSent before, has a service running locally, and has 60
-> uninterrupted minutes.
->
-> Outcome: one production endpoint is gated by AtlaSent in staging, one
-> deny is reproducible on demand, and one audit record is queryable in
-> the proof page.
+From the root of this repository, rehearse the five fixture scenarios locally. This command needs no runtime key.
 
----
+```bash
+cd flows/00-golden-path
+npm install
+npm run dry-run
+```
+
+The runner prints each fixture’s expected decision. To test the permit verification boundary offline, open a fresh terminal at the repository root and run the deploy-gate contract tests against their local mock runtime.
+
+```bash
+cd flows/01-deploy-gate
+npm install
+npm test
+```
+
+For the clinical export example, follow how [`authorize_row` calls `protect()`](../regulated/clinical-data-export/main.py) before including a synthetic record in the output. The [LIMS write example](../regulated/lims-write) applies the same guard to a write. The [deploy-gate guide](../flows/01-deploy-gate) lists the separate requirements for a live staging run.
+
+## Proposed wizard experience
+
+The remaining phases describe a proposed onboarding flow. `@atlasent/wizard` is a placeholder name. The commands, screens, timing and responses below are design targets. Use the examples above for a runnable walkthrough.
 
 ## The user story
 
@@ -28,7 +35,7 @@
 > one endpoint, in staging, before lunch."
 
 The Golden Path the wizard runs for that user is **Protect an API
-action** — it scaffolds an `evaluate → execute → consume` triplet
+action** — it scaffolds an `evaluate → verify and consume → execute` triplet
 around one HTTP handler and gives the engineer a deny scenario they
 can re-run.
 
@@ -92,7 +99,7 @@ API action**. It then runs a short interview:
 | What is the **target** shape?            | `study` keyed by `:id`                 |
 | Who is the **actor** in the request?     | `req.user.email` (JWT subject)         |
 | What runs after authorization succeeds?  | `runExport(study, opts)`               |
-| Is the action regulated (Part 11/GxP)?   | Yes → enable permit consume + seal     |
+| Is the action regulated (Part 11/GxP)?   | Yes → require audit evidence     |
 
 The wizard names everything from those answers — no free-form prompts
 later. The action type, target shape, and actor selector are the three
@@ -114,7 +121,7 @@ On `y`, the wizard writes (or amends) **exactly five files**:
 src/
 ├── atlasent/
 │   ├── client.ts          ← shared SDK client, reads ATLASENT_API_KEY
-│   └── guard.ts           ← evaluate → execute → consume helper
+│   └── guard.ts           ← verify and consume before the protected action
 ├── routes/
 │   └── exports.ts         ← route handler, edited to call guard()
 .env.example               ← appends ATLASENT_API_KEY=
@@ -141,82 +148,11 @@ export const atlasent = new AtlaSentClient({
 });
 ```
 
-### `src/atlasent/guard.ts` (new)
+### Guard and route behavior
 
-```ts
-import { atlasent } from './client';
+The proposed route authenticates the caller and constructs the export plan on the server. Bind the authorization to the actor, study, destination, environment and the records the service actually intends to export. Evaluate the plan, then verify and consume the issued permit for that same plan immediately before calling `runExport`. Deny, hold, escalate, a missing binding, or a verification failure must stop the export.
 
-export interface GuardInput {
-  actor: string;
-  action: string;
-  target: { id: string; type: string };
-  context?: Record<string, unknown>;
-}
-
-export type GuardResult =
-  | { ok: true; permitId: string; seal: () => Promise<void> }
-  | { ok: false; reason: string; overridePath?: string };
-
-export async function guard(input: GuardInput): Promise<GuardResult> {
-  const decision = await atlasent.evaluate({
-    agent: input.actor,
-    action: input.action,
-    target: input.target,
-    context: input.context,
-  });
-
-  if (decision.decision !== 'ALLOW' || !decision.permitId) {
-    return {
-      ok: false,
-      reason: decision.reason ?? 'denied',
-      overridePath: decision.overridePath,
-    };
-  }
-
-  const permitId = decision.permitId;
-  return {
-    ok: true,
-    permitId,
-    seal: async () => {
-      await atlasent.consumePermit({ permitId });
-    },
-  };
-}
-```
-
-### `src/routes/exports.ts` (edited, additions only)
-
-```ts
-import { guard } from '../atlasent/guard';
-
-router.post('/v1/studies/:id/exports', async (req, res) => {
-  const study = await loadStudy(req.params.id);
-
-  // ── AtlaSent guard (added by wizard) ─────────────────────────────
-  const decision = await guard({
-    actor: req.user.email,
-    action: 'clinical.export',
-    target: { id: study.id, type: 'study' },
-    context: {
-      rows: req.body.rowCount,
-      destination: req.body.destination,
-      sponsorTier: study.sponsorTier,
-    },
-  });
-
-  if (!decision.ok) {
-    return res.status(403).json({
-      error: decision.reason,
-      override: decision.overridePath,
-    });
-  }
-  // ─────────────────────────────────────────────────────────────────
-
-  const result = await runExport(study, req.body);
-  await decision.seal();        // sealed audit on success only
-  res.json({ exportId: result.id, permitId: decision.permitId });
-});
-```
+The [deploy-gate implementation](../flows/01-deploy-gate/index.ts) shows the order and the verification fields. The [clinical export implementation](../regulated/clinical-data-export/main.py) uses the SDK's `protect()` boundary. Record the export outcome separately so that a permit consumed before a failed export is distinguishable from a completed export.
 
 ### `.env.example` (appended)
 
@@ -263,21 +199,17 @@ Server log:
 
 ```
 [atlasent] evaluate clinical.export → ALLOW (permit prm_01HZ…)
-[atlasent] consume prm_01HZ… → SEALED (audit hash 9f2c…)
+[atlasent] verify + consume prm_01HZ… → ALLOW
+[application] export completed (exp_01HZ…)
 ```
 
 Exit criteria:
 
 - HTTP 200 with a `permitId`.
-- Server log shows both the `ALLOW` and the `SEALED` line — if the
-  seal line is missing, the success path is committing data that is
-  not in the audit chain. Treat as a P1.
+- The verification result precedes the export. Record the export outcome and the associated audit reference.
 
 This phase maps onto the runnable example in
-[`flows/01-deploy-gate`](../flows/01-deploy-gate). That example is the
-deploy-gate variant of the same `evaluate → consume` shape — read its
-[`index.ts`](../flows/01-deploy-gate/index.ts) for a 50-line reference
-implementation in the same style.
+[`flows/01-deploy-gate`](../flows/01-deploy-gate). Its [runner](../flows/01-deploy-gate/index.ts) verifies and consumes the permit before the simulated deploy step.
 
 ---
 
@@ -309,9 +241,7 @@ Server log:
 ```
 
 This is the same scenario as Scene 5 in the
-[golden-path demo seed](../flows/00-golden-path) (`gp-05-bulk-export`)
-— the engineer can run `npm start` in `flows/00-golden-path` to see
-the canonical fixture and confirm their integration matches.
+[golden-path demo seed](../flows/00-golden-path) (`gp-05-bulk-export`). Use `npm run dry-run` in `flows/00-golden-path` to display the expected decision for that fixture.
 
 Exit criteria:
 
@@ -347,32 +277,6 @@ Exit criteria:
 
 - Both URLs resolve.
 - The PR template snippet is in the clipboard / printed for paste.
-
----
-
-## Verifying this runbook against `atlasent-examples`
-
-Every claim above is testable today using existing flows in this repo:
-
-| Runbook claim                                  | Where it's reproduced                                              |
-|------------------------------------------------|--------------------------------------------------------------------|
-| `evaluate → consume` shape on a green path     | [`flows/01-deploy-gate/index.ts`](../flows/01-deploy-gate/index.ts) |
-| Deny with override URL on bulk export          | Scene 5 of [`flows/00-golden-path`](../flows/00-golden-path) (`gp-05-bulk-export`) |
-| Sealed audit hash on success                   | [`flows/01-deploy-gate`](../flows/01-deploy-gate) — `auditHash` line in the success log |
-| Step-up recovery from a deny                   | Scenes 2 → 3 of [`flows/00-golden-path`](../flows/00-golden-path) (`gp-02` → `gp-03`) |
-| Regulated write with permit binding            | Scene 4 of [`flows/00-golden-path`](../flows/00-golden-path) (`gp-04-lims-write`) and [`flows/02-lims-write`](../flows/02-lims-write) |
-
-To dry-run the deny + recovery without an API key:
-
-```bash
-cd flows/00-golden-path
-npm install
-npm run dry-run
-```
-
-The runner exits non-zero if any scene's decision diverges from its
-declared `expect`, so the seed doubles as a smoke test for the
-`Protect an API action` Golden Path's underlying decisions.
 
 ---
 

@@ -96,7 +96,7 @@ async function runScenario(s: Scenario, index: number, total: number) {
   }
 
   if (decision === 'allow' && result.permitToken) {
-    console.log(`  permitToken:   ${result.permitToken}`);
+    console.log('  permit:        issued (token withheld)');
   }
 
   const ok = decision === s.expect;
@@ -125,7 +125,7 @@ async function main() {
     console.log(`⚠ ${mismatches} scenario(s) did not match expectation.`);
     process.exit(2);
   }
-  console.log('All scenarios matched expected decisions.');
+  console.log(dryRun ? 'Rehearsal complete. Decisions shown are fixture expectations.' : 'All scenarios matched expected decisions.');
 }
 
 main().catch((err) => {
