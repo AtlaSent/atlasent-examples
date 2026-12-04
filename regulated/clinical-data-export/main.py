@@ -2,8 +2,8 @@
 """03 · Clinical Data Export — batch-authorize an export of patient records.
 
 One protect() call per record, parallelized. Denied records drop out of the
-export, allowed records are written to a signed bundle. The bundle sha is
-bound to the issued permit tokens so an auditor can prove every row was gated.
+export. The local JSON file includes the allowed records, permit references
+and a SHA-256 checksum of the bundle body.
 """
 import hashlib
 import json
@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from atlasent import AtlaSentClient, AtlaSentDeniedError, Permit
+from bundle_output import write_bundle
 
 API_KEY = os.environ.get("ATLASENT_API_KEY")
 if not API_KEY:
@@ -24,7 +25,7 @@ client = AtlaSentClient(
     base_url=os.environ.get("ATLASENT_API_URL", "https://api.atlasent.io/functions/v1"),
 )
 
-# A synthetic patient cohort — replace with your real query.
+# Synthetic records for the example.
 COHORT = [
     {"patientId": "P-0001", "mrn": "MRN-100001", "study": "ATLAS-01", "country": "US"},
     {"patientId": "P-0002", "mrn": "MRN-100002", "study": "ATLAS-01", "country": "US"},
@@ -111,17 +112,12 @@ def main() -> int:
     sha = hashlib.sha256(bundle_body.encode("utf-8")).hexdigest()
     bundle = json.loads(bundle_body)
     bundle["sha256"] = sha
-    out_path.write_text(json.dumps(bundle, indent=2, sort_keys=True))
-
-    # The server writes each decision to the hash-chained audit trail
-    # during protect(). The bundle's sha256 + every permit_id +
-    # audit_hash in it are independently verifiable after the fact —
-    # no client-side "consume" step is required or supported.
+    write_bundle(out_path, bundle)
 
     print(f"\nWrote {len(allowed)} records to {out_path}")
     print(f"sha256:       {sha}")
-    print(f"permits:      {len(permits)} bound to the bundle")
-    print(f"audit hashes: {len(audit_hashes)} bound to the bundle")
+    print(f"permits:      {len(permits)} included in the bundle")
+    print(f"audit hashes: {len(audit_hashes)} included in the bundle")
     if denied:
         print(f"\n{len(denied)} patient(s) excluded:")
         for r in denied:

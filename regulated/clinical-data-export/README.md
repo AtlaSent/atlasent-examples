@@ -1,47 +1,26 @@
-> **Later-phase reference.** This document is not part of the Deploy Gate V1 pilot. Keep first pilots focused on GitHub Actions + `production.deploy` + `/v1-evaluate` + `/v1-verify-permit`.
+# Clinical data export example
 
-# 03 · Clinical Data Export
+This example sends five synthetic records for authorization, one request per record. Only rows for which the SDK’s `protect()` returns a verified permit are included in the local JSON file. The file contains permit IDs, available audit hashes and a checksum computed by the example. The checksum alone cannot authenticate who produced the file.
 
-Batch-authorize an export of patient records. Every row is evaluated
-individually — denied rows drop out, allowed rows are assembled into a
-SHA-256-sealed bundle whose permits are then consumed so an auditor can
-prove the entire cohort passed policy.
+## Test local file handling
 
-Useful whenever you export PHI, clinical trial data, or any row-level
-sensitive dataset.
+From this directory, run `python3 -m unittest -v test_bundle_output`. These tests use the Python standard library and need no API key.
 
-## Run it (<3 min)
+## Run with a configured test runtime
 
-```bash
-export ATLASENT_API_KEY=ask_live_REPLACE_ME
-just install   # one-time
-just run
-```
+Use a test runtime configured for the example’s `clinical.export` policy. Set `ATLASENT_API_URL` to that runtime’s functions base URL and supply its dedicated test key through `ATLASENT_API_KEY`. The SDK client in this example otherwise defaults to `https://api.atlasent.io/functions/v1`. The fixture sends `production` as its policy context environment even when targeting a test runtime.
 
-Fallback without `just`:
-
-```bash
-pip install -r requirements.txt
+```sh
+python3 -m pip install -r requirements.txt
 python3 main.py
 ```
 
-Optional overrides:
+`REQUESTER` defaults to `cdm-alice`, `PURPOSE` to `Monthly safety monitoring export`, and `OUT` to `./export-bundle.json`.
 
-| Env var            | Default                                     |
-|--------------------|---------------------------------------------|
-| `ATLASENT_API_URL` | `https://staging.atlasent.dev/functions/v1` |
-| `REQUESTER`        | `cdm-alice`                                 |
-| `PURPOSE`          | `Monthly safety monitoring export`          |
-| `OUT`              | `./export-bundle.json`                      |
+## Read the result
 
-## Output
+Exit code 0 means a new bundle was written. Its `records` and `permits` arrays list the allowed rows and their corresponding permit IDs in order. `auditHashes` includes the hashes that were available. The local `sha256` covers the sorted, indented JSON body before adding the checksum field.
 
-`export-bundle.json` — the allow-listed records, the issued permit IDs,
-and a `sha256` of the (sorted) body. Save it with the consumed-permit
-receipts and you have a verifiable export.
+If every row is denied, the program exits with code 2. A failure or all-denied run leaves any previous output in place, so check this run’s exit status before using the file. A successful run atomically replaces the destination. On POSIX systems the new file is readable and writable only by its owner.
 
-## What to look at next
-
-- `v2/typescript/audit-export` — how the signed audit bundle is produced
-  server-side and how to verify its signature.
-- `regulated/lims-write` — write-side counterpart.
+See the [signed audit export](../../v2/typescript/audit-export), [audit export verification](../../v2/typescript/verify-audit-export) and [LIMS write example](../lims-write).
