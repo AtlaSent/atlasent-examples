@@ -2,6 +2,8 @@
 
 Runnable example integrations — GitHub Actions, raw HTTP, and SDK quickstarts — showing how CI/CD pipelines and agents call AtlaSent's evaluate/verify-permit API to gate protected actions such as production deploys.
 
+AtlaSent is authorization infrastructure for consequential actions. Start with production changes (Production Change Protection), then extend the same controls to AI agents (AI Action Protection). Plans, including a free cloud allowance, are on the [pricing page](https://www.atlasent.io/pricing), and the SDKs, MCP server and GitHub Action are on the [developers page](https://www.atlasent.io/developers).
+
 ## Try AtlaSent for free
 
 [Open the refund demo in your browser](https://www.atlasent.io/refund-demo). Select the $72 refund to see why the sample policy requires manager approval. Compare it with the $18.99 request, inspect the sample decision log, or download the starter policy. All four scenarios use fictional orders. You can try them without registering or connecting a store.

@@ -1,9 +1,9 @@
 # GxP Batch Record Release — Authorization Quickstart
 
-> **GxP pilot starter kit** — This example is part of the GxP pilot starter
-> kit at [`atlasent-gxp-starter/`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter).
-> See that repo for the full org setup, policy validation tooling, and
-> 21 CFR Part 11 / EU Annex 11 policy bundles.
+> **GxP pilot starter kit.** This example is part of AtlaSent's GxP pilot
+> starter kit. The kit's org setup, policy validation tooling and
+> 21 CFR Part 11 / EU Annex 11 policy bundles are not published in a public
+> repository; the policy this example uses is in [`policies/`](policies/).
 
 AtlaSent enforces non-bypassable authorization for GxP manufacturing batch
 record release using the `manufacturing.batch_record.release` action with

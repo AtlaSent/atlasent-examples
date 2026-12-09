@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "AtlaSent deployment V2 authorization demo",
+  "description": "AtlaSent deployment authorization demo (historical example; use production.deploy for production deploys)",
   "scripts": {
     "start": "python rollback.py",
     "mock": "npx @atlasent/sdk mock"

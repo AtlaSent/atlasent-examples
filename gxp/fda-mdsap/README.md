@@ -57,8 +57,7 @@ ATLASENT_API_KEY=ask_live_... npx tsx main.ts
 
 ## Policy pack
 
-This example exercises the `fda-mdsap` policy pack from
-[`atlasent-gxp-starter/policies/fda-mdsap.yaml`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter/blob/main/policies/fda-mdsap.yaml).
+This example exercises the `fda-mdsap` policy pack. The policy pack's source is not published in a public repository.
 
 Key action vocabulary:
 - `design.change` — design change authorization (high risk, escalate)
@@ -74,7 +73,6 @@ Key action vocabulary:
 
 ## Related
 
-- [`atlasent-gxp-starter`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter) — MDSAP + GxP policy packs, local authorization engine
 - [`batch-record-release/`](../batch-record-release/) — 21 CFR Part 11 + 21 CFR Part 211 batch release
 - [`hipaa-phi-access/`](../hipaa-phi-access/) — HIPAA Security Rule ePHI access controls
 - [`iso-27001/`](../iso-27001/) — ISO/IEC 27001:2022 ISMS authorization
