@@ -16,6 +16,10 @@ grouped by date.
 - References to the former `AtlaSent-Systems-Inc` GitHub organization now use
   `Atlasent`. This includes `uses: Atlasent/atlasent-action@...` in the
   workflow examples.
+- The remaining references to the former organization name now use `AtlaSent`:
+  `go-http-middleware` imports `github.com/AtlaSent/atlasent-sdk/go/v2` (the Go
+  SDK's new module path), the `v2/go` examples' import paths use `AtlaSent`, and
+  the sample consumer-test workflow uses `AtlaSent/atlasent-action`.
 - README is rewritten for external developers: the internal-only package
   pointer is removed and the primary scenario is described more plainly.
 - TypeScript is upgraded to 7.x in 24 example directories. `accounting-close`

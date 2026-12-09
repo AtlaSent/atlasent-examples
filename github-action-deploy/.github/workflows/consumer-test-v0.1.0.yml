@@ -46,7 +46,7 @@ jobs:
     steps:
       - name: AtlaSent gate (baseline @v1.0.0)
         id: gate
-        uses: atlasent-systems-inc/atlasent-action@v1.0.0
+        uses: AtlaSent/atlasent-action@v1.0.0
         with:
           api-key: ${{ secrets.ATLASENT_API_KEY }}
           agent: consumer-test
@@ -75,7 +75,7 @@ jobs:
         id: gate
         # Pin to a SHA so the test result is reproducible. Update via
         # workflow_dispatch input if you need a different ref.
-        uses: atlasent-systems-inc/atlasent-action@4d99c34d5dc20f935f41e912eab502d451b91bb2
+        uses: AtlaSent/atlasent-action@4d99c34d5dc20f935f41e912eab502d451b91bb2
         with:
           api-key: ${{ secrets.ATLASENT_API_KEY }}
           agent: consumer-test

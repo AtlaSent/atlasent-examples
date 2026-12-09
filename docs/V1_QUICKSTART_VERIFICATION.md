@@ -53,7 +53,7 @@ the ~30 other examples in this repo (tracked separately).
 
 - **Before / after:** No `package.json` / no `requirements.txt`. The quickstart
   is consumed via a GitHub Actions workflow that references
-  `atlasent-systems-inc/atlasent-action@vX` — the version is pinned at the
+  `AtlaSent/atlasent-action@vX` — the version is pinned at the
   workflow level by the *user* of the quickstart, not in this repo. README
   documents step-pinning explicitly.
 - Snippet check: README references `atlasent-action` step inputs that map to
