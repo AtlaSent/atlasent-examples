@@ -59,7 +59,9 @@ npm install && npm start
 ## Phase 3 — Execution Assurance (local-starter)
 
 The [`local-starter/`](./local-starter/) example demonstrates three Phase 3 capabilities
-from [`atlasent-gxp-starter`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter) v0.3.0:
+from AtlaSent's GxP starter engine (the `gxp-starter` package, v0.3.0). That package
+is not published on the public npm registry or in a public repository, so the example
+cannot be installed from public sources:
 
 1. **Multi-pack composition** — 21 CFR Part 11 + EU Annex 11 stacked with most-restrictive-wins (`deny > escalate > allow`)
 2. **Local authorization** — `AuthorizationEngine` evaluates in-process, zero-latency, air-gapped
@@ -67,5 +69,4 @@ from [`atlasent-gxp-starter`](https://github.com/atlasent-systems-inc/atlasent-g
 
 ## Related
 
-- [atlasent-gxp-starter](https://github.com/atlasent-systems-inc/atlasent-gxp-starter) — GxP policy engine, 21 CFR Part 11 + EU Annex 11 + HIPAA packs
 - [flows/07-audit-verify/](../flows/07-audit-verify/) — managed API audit chain verification

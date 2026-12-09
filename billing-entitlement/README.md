@@ -58,6 +58,5 @@ Fetching billing entitlement...
 
 ## Related
 
-- [Billing Grace Periods Guide](https://docs.atlasent.io/guides/billing-grace-periods)
-- [Python SDK Reference](https://docs.atlasent.io/guides/python-sdk)
-- [TypeScript SDK billing types](https://github.com/atlasent-systems-inc/atlasent-sdk/tree/main/typescript/packages/enforce/src/billing.ts)
+- [Python SDK Reference](https://docs.atlasent.io/sdks/python)
+- [TypeScript SDK billing types](https://github.com/AtlaSent/atlasent-sdk/tree/main/typescript/packages/enforce/src/billing.ts)

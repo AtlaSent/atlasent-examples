@@ -23,7 +23,7 @@ Add these repository secrets in **Settings → Secrets and variables → Actions
 | Secret | Purpose |
 |---|---|
 | `ATLASENT_API_KEY` | Runtime API key (`ask_…`) used by the workflow. |
-| `ATLASENT_API_URL` | **Required.** AtlaSent API base URL, ending in `/functions/v1`: `https://api.atlasent.io/functions/v1`. (Self-hosted deployments use their own `https://<project-ref>.supabase.co/functions/v1`.) |
+| `ATLASENT_API_URL` | Optional on the hosted service: when it is empty, the action uses `https://api.atlasent.io/functions/v1`. Set it for a self-hosted or dedicated runtime, ending in `/functions/v1` (for example `https://<project-ref>.supabase.co/functions/v1`). |
 | `ATLASENT_ORG_ID` | Optional unless required by your AtlaSent tenant/SDK. The API key already resolves the org. |
 
 > **`production.deploy` is evaluated as the workflow, not the person who pushed.** It is change-controlled: the runtime requires a verified workload identity and a change plan. The action exchanges the job's GitHub OIDC token for that identity (so the job needs `permissions: id-token: write`) and derives the plan from the commit. The identity is admitted only when this repository and workflow have an active GitHub Actions workload enrollment in AtlaSent, and the API key needs the `idp_broker:mint` scope in addition to `evaluate:write` and `verify:execute`.
@@ -31,7 +31,7 @@ Add these repository secrets in **Settings → Secrets and variables → Actions
 ## Recommended: the published action
 
 For real pilots, prefer the maintained Marketplace action
-[`Atlasent/atlasent-action`](https://github.com/Atlasent/atlasent-action).
+[`AtlaSent/atlasent-action`](https://github.com/AtlaSent/atlasent-action).
 It uses the same gate but also **auto-sends a `state_snapshot`** (so it works
 against classes with `requires_state_snapshot=true`, where the raw calls below
 would be denied `SNAPSHOT_REQUIRED`), **derives approvals from PR reviews**, and
@@ -41,14 +41,14 @@ builds a signed evidence bundle.
 # The job needs: permissions: { contents: read, pull-requests: read, id-token: write }
 - name: AtlaSent gate
   id: gate
-  uses: Atlasent/atlasent-action@v1
+  uses: AtlaSent/atlasent-action@v1
   env:
     ATLASENT_API_KEY: ${{ secrets.ATLASENT_API_KEY }}
     GITHUB_TOKEN: ${{ github.token }}
   with:
     action: production.deploy
     environment: production
-    # Required: your runtime base ending in /functions/v1
+    # Optional: only for a self-hosted or dedicated runtime (ends in /functions/v1)
     api-url: ${{ secrets.ATLASENT_API_URL }}
 ```
 

@@ -57,8 +57,7 @@ ATLASENT_API_KEY=ask_live_... npx tsx main.ts
 
 ## Policy pack
 
-This example exercises the `iso-27001` policy pack from
-[`atlasent-gxp-starter/policies/iso-27001.yaml`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter/blob/main/policies/iso-27001.yaml).
+This example exercises the `iso-27001` policy pack. The policy pack's source is not published in a public repository.
 
 Key action vocabulary:
 - `access.grant` — access rights provisioning (high risk, allow)
@@ -74,7 +73,6 @@ Key action vocabulary:
 
 ## Related
 
-- [`atlasent-gxp-starter`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter) — ISO 27001 + GxP policy packs, local authorization engine
 - [`hipaa-phi-access/`](../hipaa-phi-access/) — HIPAA Security Rule ePHI access controls
 - [`fda-mdsap/`](../fda-mdsap/) — FDA MDSAP / ISO 13485 medical device QMS
 - [`batch-record-release/`](../batch-record-release/) — 21 CFR Part 11 + 21 CFR Part 211 batch release

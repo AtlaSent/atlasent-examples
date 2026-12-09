@@ -1,5 +1,14 @@
 # Deployment Gate V2 — Authorization Quickstart
 
+> **Not current guidance.** AtlaSent has one platform version (`v1`); the
+> "V2" label here is historical and kept so existing links keep working. The
+> `deployment.*.execute` action strings below are not in the public
+> [Protected Action Canon](https://docs.atlasent.io/reference/protected-action-canon).
+> For production deploys use `production.deploy`, as in
+> [`github-action-deploy/`](../github-action-deploy/). A caller-supplied
+> `approvedBy` field is not approval evidence: approval comes from AtlaSent
+> approvals or PR reviews the runtime can verify.
+
 This example documents the V2 AtlaSent action strings for deployment
 authorization and shows how to migrate from V1.
 

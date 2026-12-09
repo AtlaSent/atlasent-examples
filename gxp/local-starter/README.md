@@ -1,8 +1,10 @@
 # GxP Local Starter — Air-Gapped Authorization Demo
 
 > **Phase 3 — Execution Assurance & Operational Sovereignty**  
-> Uses [`atlasent-gxp-starter`](https://github.com/atlasent-systems-inc/atlasent-gxp-starter)
-> v0.3.0 for **fully local**, air-gapped GxP authorization — no API key required.
+> Uses AtlaSent's GxP starter engine (the `gxp-starter` package, v0.3.0) for
+> **fully local**, air-gapped GxP authorization — no API key required.
+> That package is not published on the public npm registry or in a public
+> repository, so this example cannot be installed from public sources.
 
 Shows three Phase 3 capabilities in a single runnable script:
 
@@ -55,7 +57,6 @@ Decisions reflect the most-restrictive result across both loaded policy packs.
 
 Upgrade path: set `ATLASENT_API_KEY` + `ATLASENT_BASE_URL` and switch the
 `AuthorizationEngine` call to `engine.authorize()` with remote delegation.
-See `atlasent-gxp-starter/src/mcp-server.ts` for the remote-mode implementation.
 
 ## Regulatory context
 
