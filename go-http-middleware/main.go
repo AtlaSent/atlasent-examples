@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"os"
 
-	atlasent "github.com/atlasent-systems-inc/atlasent-sdk/go/v2"
+	atlasent "github.com/AtlaSent/atlasent-sdk/go/v2"
 )
 
 func main() {

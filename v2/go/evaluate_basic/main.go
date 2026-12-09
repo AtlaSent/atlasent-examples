@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/atlasent-systems-inc/atlasent-sdk-go/atlasent"
+	"github.com/AtlaSent/atlasent-sdk-go/atlasent"
 	"github.com/google/uuid"
 )
 
