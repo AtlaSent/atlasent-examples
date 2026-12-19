@@ -7,11 +7,11 @@
     "start": "tsx index.ts"
   },
   "dependencies": {
-    "@atlasent/sdk": "2.21.2"
+    "@atlasent/sdk": "2.22.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }
 }
